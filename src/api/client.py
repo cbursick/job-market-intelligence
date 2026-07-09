@@ -1,0 +1,21 @@
+import os                           # Lets Python interact with my computer (Operating System)
+import requests                     # Lets Python communicate over the internet
+from dotenv import load_dotenv      # Allows python to read the .env file and load those values into memory
+
+load_dotenv()    # Loads in the .env file to this space
+
+APP_ID = os.getenv("ADZUNA_APP_ID")      # Grabs the API ID
+APP_KEY = os.getenv("ADZUNA_APP_KEY")    # Grabs the API Key
+
+BASE_URL = "https://api.adzuna.com/v1/api/jobs/us/search/1"   # Job listings in the U.S. from Adzuna's documentation
+
+params = {
+    "app_id": APP_ID,         # Every dictionary item is a query variable. In this instance, we're providing the Application ID
+    "app_key": APP_KEY,       # Here we're providing the API Key
+    "what": "Data Analyst",   # Here we're filtering search results by Data Analyst jobs
+    "results_per_page": 5,    # Here we're requesting only 5 jobs
+}
+
+response = requests.get(BASE_URL, params=params)      # "Send a GET request to this endpoint using these parameters"
+
+print(response.status_code)  # If this outputs "200", then this means the API call request worked
