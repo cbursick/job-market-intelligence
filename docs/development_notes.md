@@ -241,6 +241,90 @@ response = requests.get(BASE_URL, params=params)
 
 ---
 
+# Why We Are Creating `jobs.duckdb`
+
+This line:
+
+```python
+conn = duckdb.connect("data/jobs.duckdb")
+```
+
+creates, or opens, a local DuckDB database file. A database file is a persistent place to store structured data on disk.
+
+Think of it like:
+
+```text
+jobs.duckdb
+└── jobs table
+    ├── job 1
+    ├── job 2
+    ├── job 3
+    └── ...
+```
+
+This is different from the Python list named `cleaned_jobs`.
+
+The Python list:
+
+```python
+cleaned_jobs
+```
+
+only exists while the Python script is running. It stores the cleaned jobs temporarily in the program's memory. When the script ends, that list disappears unless it has been written to a file or database.
+
+The DuckDB database:
+
+```text
+data/jobs.duckdb
+```
+
+is saved on disk. The data remains available after the Python script finishes, so it can be queried later with SQL, transformed with dbt, or connected to by analytics tools.
+
+## How the Python List Becomes Database Rows
+
+The loading function receives the list:
+
+```python
+load_jobs(cleaned_jobs)
+```
+
+Each item in `cleaned_jobs` is one Python dictionary representing one job:
+
+```python
+{
+    "job_id": "5847623425",
+    "title": "Financial Data Analyst",
+    "company": "Foothill Credit Union",
+    "location": "Arcadia, Los Angeles County"
+}
+```
+
+The `jobs` table stores the same information in rows and columns:
+
+```text
+job_id      | title                   | company               | location
+------------|-------------------------|-----------------------|------------------------
+5847623425  | Financial Data Analyst  | Foothill Credit Union  | Arcadia, Los Angeles County
+```
+
+The loader loops through the list and inserts one row for each dictionary. The dictionary keys become the database columns, and the dictionary values become the values in each row.
+
+In short:
+
+```text
+cleaned_jobs list in memory
+            ↓
+        load_jobs()
+            ↓
+jobs table in data/jobs.duckdb
+```
+
+The list is the temporary handoff between the extraction and loading steps. DuckDB is the longer-term storage layer for the pipeline.
+
+The current loader uses `INSERT INTO`, so running it repeatedly adds the jobs to the table again. Later, the pipeline may add deduplication or a replace/upsert strategy to prevent duplicate postings.
+
+---
+
 response.json()
 
 Converts JSON into a Python dictionary.
