@@ -8,7 +8,7 @@ def load_jobs(cleaned_jobs):
     # Create the jobs table
     conn.execute("""
         CREATE TABLE IF NOT EXISTS jobs (
-            job_id VARCHAR,
+            job_id VARCHAR PRIMARY KEY,
             title VARCHAR,
             company VARCHAR,
             location VARCHAR,
@@ -36,6 +36,7 @@ def load_jobs(cleaned_jobs):
             job_url
         )
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (job_id) DO NOTHING         -- This line ensures that if a job with the same job_id already exists, it won't be inserted again, preventing duplicates.
     """, [
         (
             job["job_id"],
