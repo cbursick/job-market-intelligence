@@ -1,23 +1,16 @@
 from src.api.client import get_jobs
-from src.extract.jobs import clean_jobs
-from src.load.jobs import load_jobs
 
-# Get the raw job data from the API
-data = get_jobs()
+# Get a small sample of raw jobs directly from Adzuna
+data = get_jobs(
+    search_term="Data Analyst",
+    results_per_page=1
+)
 
-# Extract a list of raw job title postings
-raw_jobs = data["results"]
+# Grab the first raw job from the API response
+raw_job = data["results"][0]
 
-# Clean it
-cleaned_jobs = clean_jobs(raw_jobs)
+# Display every field Adzuna gives us
+print("Raw job fields:\n")
 
-# Load jobs into DuckDB database
-load_jobs(cleaned_jobs)
-
-# Display how many jobs were extracted and cleaned
-print(f"Extracted {len(raw_jobs)} jobs")
-print(f"Cleaned {len(cleaned_jobs)} jobs")
-
-# Display the first cleaned job to verify the transformation
-print("\nFirst cleaned job:")
-print(cleaned_jobs[0])
+for key, value in raw_job.items():
+    print(f"{key}: {value}")
